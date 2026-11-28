@@ -1,0 +1,7 @@
+.personal-summary{padding:22px;margin:0 0 24px;border:1px solid #dce6df;border-radius:14px;background:#f6faf7}
+.personal-summary label{display:block;font-size:18px;font-weight:700;margin-bottom:8px}
+.personal-summary textarea{display:block;box-sizing:border-box;width:100%;min-height:130px;resize:vertical;padding:12px;border:1px solid #c9d6cd;border-radius:8px;background:#fff;color:inherit;font:inherit;line-height:1.7}
+.personal-summary textarea:focus{outline:2px solid #578c71;outline-offset:2px}
+.personal-summary .help{line-height:1.6;margin:0 0 12px}
+.summary-status{font-size:13px;margin:10px 0 0;color:#52675b}
+@media(max-width:600px){.personal-summary{padding:16px}}
