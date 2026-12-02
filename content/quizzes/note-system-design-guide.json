@@ -1,0 +1,279 @@
+{
+  "noteId": "note-system-design-guide",
+  "version": 1,
+  "questions": [
+    {
+      "id": "constraints",
+      "type": "true_false",
+      "level": "辨析",
+      "prompt": "系统设计应先澄清负载与正确性要求，再决定是否加入复杂组件。",
+      "explanation": "应结合该节的具体条件判断，不能从术语直接推断所有行为。",
+      "knowledgeIds": [
+        "scope"
+      ],
+      "reviewSectionIds": [
+        "scope-detail"
+      ],
+      "answer": true
+    },
+    {
+      "id": "nosql",
+      "type": "true_false",
+      "level": "辨析",
+      "prompt": "选用 NoSQL 就能自动获得更快查询，无需分析访问模式。",
+      "explanation": "应结合该节的具体条件判断，不能从术语直接推断所有行为。",
+      "knowledgeIds": [
+        "storage"
+      ],
+      "reviewSectionIds": [
+        "storage-detail"
+      ],
+      "answer": false
+    },
+    {
+      "id": "eventual",
+      "type": "true_false",
+      "level": "辨析",
+      "prompt": "最终一致性意味着数据必然丢失。",
+      "explanation": "应结合该节的具体条件判断，不能从术语直接推断所有行为。",
+      "knowledgeIds": [
+        "distribution"
+      ],
+      "reviewSectionIds": [
+        "distribution-detail"
+      ],
+      "answer": false
+    },
+    {
+      "id": "version",
+      "type": "true_false",
+      "level": "辨析",
+      "prompt": "带版本条件的更新影响零行时，可能表示发生并发冲突。",
+      "explanation": "应结合该节的具体条件判断，不能从术语直接推断所有行为。",
+      "knowledgeIds": [
+        "locking"
+      ],
+      "reviewSectionIds": [
+        "locking-detail"
+      ],
+      "answer": true
+    },
+    {
+      "id": "database",
+      "type": "single_choice",
+      "level": "理解",
+      "prompt": "用户权限与账单需要事务约束，优先选择什么？",
+      "explanation": "应选择直接解决题中约束的方案。",
+      "knowledgeIds": [
+        "storage"
+      ],
+      "reviewSectionIds": [
+        "storage-detail"
+      ],
+      "options": [
+        {
+          "id": "a",
+          "text": "有事务能力的业务数据库",
+          "explanation": "直接符合题目约束。"
+        },
+        {
+          "id": "b",
+          "text": "无权限的共享缓存",
+          "explanation": "未解决题目中的关键约束。"
+        },
+        {
+          "id": "c",
+          "text": "仅用相似检索",
+          "explanation": "未解决题目中的关键约束。"
+        }
+      ],
+      "answer": "a"
+    },
+    {
+      "id": "hotspot",
+      "type": "single_choice",
+      "level": "理解",
+      "prompt": "按租户分片后超大租户占满单片，说明什么？",
+      "explanation": "应选择直接解决题中约束的方案。",
+      "knowledgeIds": [
+        "sharding"
+      ],
+      "reviewSectionIds": [
+        "sharding-detail"
+      ],
+      "options": [
+        {
+          "id": "a",
+          "text": "缓存必然失效",
+          "explanation": "未解决题目中的关键约束。"
+        },
+        {
+          "id": "b",
+          "text": "分片键可能造成热点",
+          "explanation": "直接符合题目约束。"
+        },
+        {
+          "id": "c",
+          "text": "跨片查询更简单",
+          "explanation": "未解决题目中的关键约束。"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "latency",
+      "type": "single_choice",
+      "level": "理解",
+      "prompt": "回答慢主要由模型推理造成，哪项动作更有针对性？",
+      "explanation": "应选择直接解决题中约束的方案。",
+      "knowledgeIds": [
+        "performance"
+      ],
+      "reviewSectionIds": [
+        "performance-detail"
+      ],
+      "options": [
+        {
+          "id": "a",
+          "text": "只给静态网页加CDN",
+          "explanation": "未解决题目中的关键约束。"
+        },
+        {
+          "id": "b",
+          "text": "测各阶段延迟并优化推理路径",
+          "explanation": "直接符合题目约束。"
+        },
+        {
+          "id": "c",
+          "text": "盲目增加数据库分片",
+          "explanation": "未解决题目中的关键约束。"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "first-step",
+      "type": "single_choice",
+      "level": "理解",
+      "prompt": "设计聊天系统时，应先做什么？",
+      "explanation": "应选择直接解决题中约束的方案。",
+      "knowledgeIds": [
+        "interview"
+      ],
+      "reviewSectionIds": [
+        "interview-detail"
+      ],
+      "options": [
+        {
+          "id": "a",
+          "text": "先列所有中间件",
+          "explanation": "未解决题目中的关键约束。"
+        },
+        {
+          "id": "b",
+          "text": "立即画复杂架构",
+          "explanation": "未解决题目中的关键约束。"
+        },
+        {
+          "id": "c",
+          "text": "澄清规模、消息要求与成功标准",
+          "explanation": "直接符合题目约束。"
+        }
+      ],
+      "answer": "c"
+    },
+    {
+      "id": "consistency",
+      "type": "short_answer",
+      "level": "应用",
+      "prompt": "上传文档后索引暂不可查、撤销权限后仍能读取，分别应怎样处理？",
+      "explanation": "三项评分点对应不同必要维度。",
+      "knowledgeIds": [
+        "distribution"
+      ],
+      "reviewSectionIds": [
+        "distribution-detail"
+      ],
+      "referenceAnswer": "上传索引可显示处理中并允许短暂延迟；权限撤销须由严格校验阻止旧权限；分别规定可见时间和失败行为。",
+      "rubric": [
+        {
+          "id": "r1",
+          "text": "上传索引可显示处理中并允许短暂延迟",
+          "points": 1
+        },
+        {
+          "id": "r2",
+          "text": "权限撤销须由严格校验阻止旧权限",
+          "points": 1
+        },
+        {
+          "id": "r3",
+          "text": "分别规定可见时间和失败行为",
+          "points": 1
+        }
+      ]
+    },
+    {
+      "id": "conflict",
+      "type": "short_answer",
+      "level": "应用",
+      "prompt": "两个请求同时编辑版本7的配置，怎样用乐观锁避免覆盖？",
+      "explanation": "三项评分点对应不同必要维度。",
+      "knowledgeIds": [
+        "locking"
+      ],
+      "reviewSectionIds": [
+        "locking-detail"
+      ],
+      "referenceAnswer": "数据库写入带版本7条件；先写成功后版本递增，后写零行表示冲突；冲突时重读或提示，重试有边界。",
+      "rubric": [
+        {
+          "id": "r1",
+          "text": "数据库写入带版本7条件",
+          "points": 1
+        },
+        {
+          "id": "r2",
+          "text": "先写成功后版本递增，后写零行表示冲突",
+          "points": 1
+        },
+        {
+          "id": "r3",
+          "text": "冲突时重读或提示，重试有边界",
+          "points": 1
+        }
+      ]
+    },
+    {
+      "id": "shard-tradeoff",
+      "type": "short_answer",
+      "level": "应用",
+      "prompt": "按租户ID分片 Agent 会话，有何好处与风险，分片前检查什么？",
+      "explanation": "三项评分点对应不同必要维度。",
+      "knowledgeIds": [
+        "sharding"
+      ],
+      "reviewSectionIds": [
+        "sharding-detail"
+      ],
+      "referenceAnswer": "同租户数据集中便于查询；大租户可能形成热点；先检查访问模式与单库瓶颈。",
+      "rubric": [
+        {
+          "id": "r1",
+          "text": "同租户数据集中便于查询",
+          "points": 1
+        },
+        {
+          "id": "r2",
+          "text": "大租户可能形成热点",
+          "points": 1
+        },
+        {
+          "id": "r3",
+          "text": "先检查访问模式与单库瓶颈",
+          "points": 1
+        }
+      ]
+    }
+  ]
+}
