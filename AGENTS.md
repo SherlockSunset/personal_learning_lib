@@ -38,7 +38,7 @@
 ## 技术边界
 
 - `web/` 对知识内容保持只读，允许本地自测交互和浏览器学习记录；不添加文章写入、API 设置、生成模型调用或云数据库。
-- `content/notes/` 是唯一笔记来源。六篇 sample-* 文件是明确标记的入门示例，不是用户导入文章。
+- `content/notes/` 是唯一笔记来源。入门示例已全部清除，仅保留正式整理的知识笔记；不要自动恢复 sample-* 文件。
 - `build.mjs` 编译到 `dist/`，输出不包含 inbox、密钥、源文件路径或旧 Worker。网页内嵌笔记数据，图片使用相对路径，兼容 `https://用户名.github.io/仓库名/`。
 - GitHub Pages 工作流在推送 main 后部署，用户负责手动同步；用户未明确授权时不执行远程变更。
 - 本机 `E:/Node_js/node.exe` 在复制文件的子进程中曾异常退出；遇到同类问题使用 `C:/Users/Admin/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node.exe` 运行构建与校验。
