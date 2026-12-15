@@ -1,0 +1,622 @@
+{
+  "noteId": "note-59d75ca509",
+  "version": 1,
+  "questions": [
+    {
+      "id": "harness-and-weights",
+      "type": "true_false",
+      "level": "理解",
+      "prompt": "团队修改了 Skill 和工具调度，但没有训练或替换参数；这次改动属于 Harness 层的优化。",
+      "explanation": "行为可以因运行流程改变而改善；只有训练并更新参数才属于权重层变化。",
+      "knowledgeIds": [
+        "training-map",
+        "evolution-loop"
+      ],
+      "reviewSectionIds": [
+        "training-map-detail",
+        "evolution-loop-detail"
+      ],
+      "answer": true
+    },
+    {
+      "id": "grouped-data-split",
+      "type": "true_false",
+      "level": "辨析",
+      "prompt": "同一工单的原始提问和改写版本应放在同一个数据划分组，避免近似内容同时进入训练集和测试集。",
+      "explanation": "按衍生关系分组有助于避免数据泄漏；仅逐条随机切分可能让测试分数失真。",
+      "knowledgeIds": [
+        "data-loop"
+      ],
+      "reviewSectionIds": [
+        "data-loop-detail"
+      ],
+      "answer": true
+    },
+    {
+      "id": "early-checkpoint-rule",
+      "type": "true_false",
+      "level": "辨析",
+      "prompt": "为后续 RL 选择 SFT 起点时，固定使用三分之一 epoch 的检查点，比测量各检查点的质量与多样性更可靠。",
+      "explanation": "三分之一是作者举例，不是通用最佳点；应比较任务质量、通用能力和采样多样性。",
+      "knowledgeIds": [
+        "sft-retention"
+      ],
+      "reviewSectionIds": [
+        "sft-retention-detail"
+      ],
+      "answer": false
+    },
+    {
+      "id": "dpo-beta-temperature",
+      "type": "true_false",
+      "level": "理解",
+      "prompt": "DPO 的 β 与生成时的 temperature 用途不同，不能把调 β 直接理解为控制回答采样随机性。",
+      "explanation": "β 参与偏好目标及相对参考策略的约束尺度，temperature 作用于生成采样。",
+      "knowledgeIds": [
+        "dpo-preferences"
+      ],
+      "reviewSectionIds": [
+        "dpo-preferences-detail"
+      ],
+      "answer": true
+    },
+    {
+      "id": "short-path-same-answer",
+      "type": "true_false",
+      "level": "辨析",
+      "prompt": "压缩轨迹只要保留了原来的最终答案，即使删除了决定资格的条件，也足以证明它适合用作正确训练示范。",
+      "explanation": "答案未变不保证路径正确，关键事实、条件和推导关系都要保留并验证。",
+      "knowledgeIds": [
+        "reasoning-compression"
+      ],
+      "reviewSectionIds": [
+        "reasoning-compression-detail"
+      ],
+      "answer": false
+    },
+    {
+      "id": "judge-version-isolation",
+      "type": "true_false",
+      "level": "辨析",
+      "prompt": "把训练评分 Rubric 的版本号从1改成2，同时保持样本、规则和判分实现不变，就完成了独立验收。",
+      "explanation": "版本标签不能提供独立证据；需要未见样本及独立核验，并保持业务目标一致。",
+      "knowledgeIds": [
+        "judge-isolation"
+      ],
+      "reviewSectionIds": [
+        "judge-isolation-detail"
+      ],
+      "answer": false
+    },
+    {
+      "id": "choose-checkpoint",
+      "type": "single_choice",
+      "level": "应用",
+      "prompt": "几份检查点都通过格式筛查。要选择上线候选，下一步最合适的是？",
+      "explanation": "训练曲线、通用筛查和业务验证分工不同，最终测试不参与选参。",
+      "knowledgeIds": [
+        "checkpoint-eval"
+      ],
+      "reviewSectionIds": [
+        "checkpoint-eval-detail"
+      ],
+      "options": [
+        {
+          "id": "a",
+          "text": "选择训练 loss 最低的检查点",
+          "explanation": "训练拟合不等于真实任务最优。"
+        },
+        {
+          "id": "b",
+          "text": "固定推理配置，在业务验证集上比较分场景表现，再用独立测试集验收",
+          "explanation": "通用筛查缩小范围，业务验证选择候选，独立测试检验泛化。"
+        },
+        {
+          "id": "c",
+          "text": "选训练时间最晚的一份，不必比较关键失败",
+          "explanation": "训练更久仍可能遗忘或过拟合。"
+        },
+        {
+          "id": "d",
+          "text": "对最终测试集反复调参，直到分数最高再报告它为未见测试",
+          "explanation": "反复调优会消耗测试的独立性。"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "zero-advantage-groups",
+      "type": "single_choice",
+      "level": "应用",
+      "prompt": "采用常见组内中心化优势时，甲组奖励为[0,0,0,0]，乙组为[1,1,1,1]。哪项解释最恰当？",
+      "explanation": "零优势要结合绝对正确率、难度和奖励区分度分析。",
+      "knowledgeIds": [
+        "grpo-feedback",
+        "rollout-health"
+      ],
+      "reviewSectionIds": [
+        "grpo-feedback-detail",
+        "rollout-health-detail"
+      ],
+      "options": [
+        {
+          "id": "a",
+          "text": "两组组内奖励优势都为零，但甲可能全错、乙可能全对，需分别分析",
+          "explanation": "没有组内差异不等于绝对质量相同。"
+        },
+        {
+          "id": "b",
+          "text": "甲组一定产生负优势，乙组一定产生正优势",
+          "explanation": "中心化看相对组均值，并非只看奖励正负。"
+        },
+        {
+          "id": "c",
+          "text": "两组优势为零证明全部损失项都为零",
+          "explanation": "正则等其他损失项仍可能存在。"
+        },
+        {
+          "id": "d",
+          "text": "两组都应标为错误样本并给负奖励",
+          "explanation": "乙可能全对，不能因缺少差异就改写事实标签。"
+        }
+      ],
+      "answer": "a"
+    },
+    {
+      "id": "mask-versus-zero",
+      "type": "single_choice",
+      "level": "应用",
+      "prompt": "训练器明确规定 Mask 样本不进入策略损失；给0分样本仍进入奖励统计。工具临时超时后，哪项处理原则正确？",
+      "explanation": "置零是数值标签，Mask 是参与范围控制；异常状态须保留。",
+      "knowledgeIds": [
+        "reward-design",
+        "harness-trajectories"
+      ],
+      "reviewSectionIds": [
+        "reward-design-detail",
+        "harness-trajectories-detail"
+      ],
+      "options": [
+        {
+          "id": "a",
+          "text": "Mask 与0分都没有正奖励，所以训练语义相同",
+          "explanation": "题干已说明二者参与损失和统计的方式不同。"
+        },
+        {
+          "id": "b",
+          "text": "把所有超时都标成模型推理错误，便于惩罚",
+          "explanation": "环境失败与模型行为需要区分。"
+        },
+        {
+          "id": "c",
+          "text": "删掉故障记录，使训练轨迹看起来更干净",
+          "explanation": "这样会破坏故障归因和可追溯性。"
+        },
+        {
+          "id": "d",
+          "text": "记录环境失败，并依据明确策略决定重试、计分或排除",
+          "explanation": "先识别故障，再按实现语义选择训练处理。"
+        }
+      ],
+      "answer": "d"
+    },
+    {
+      "id": "reward-up-business-down",
+      "type": "single_choice",
+      "level": "应用",
+      "prompt": "RL 的训练奖励持续上涨，但独立工单的政策引用真实性下降。优先行动是什么？",
+      "explanation": "独立验收揭示奖励可能偏离目标，不能用同一评分器自证进步。",
+      "knowledgeIds": [
+        "judge-isolation",
+        "reward-design"
+      ],
+      "reviewSectionIds": [
+        "judge-isolation-detail",
+        "reward-design-detail"
+      ],
+      "options": [
+        {
+          "id": "a",
+          "text": "继续训练，等奖励稳定就会恢复真实性",
+          "explanation": "奖励上涨并不保证真实目标改善。"
+        },
+        {
+          "id": "b",
+          "text": "把独立验收改为相同的格式奖励，统一分数",
+          "explanation": "这会掩盖评分漏洞。"
+        },
+        {
+          "id": "c",
+          "text": "检查高奖励失败案例、评分标准与奖励投机，必要时暂停扩大训练",
+          "explanation": "应追查代理指标与业务目标脱节的原因。"
+        },
+        {
+          "id": "d",
+          "text": "只保留高奖励样本作为最终测试",
+          "explanation": "按奖励筛选会带来偏差，也不再独立。"
+        }
+      ],
+      "answer": "c"
+    },
+    {
+      "id": "rollout-throughput",
+      "type": "single_choice",
+      "level": "应用",
+      "prompt": "优化后每秒生成 token 更多，但候选趋同、零优势组增多、独立成功率下降。应怎样判断？",
+      "explanation": "效率应联系有效样本和任务收益分析，不只看原始吞吐。",
+      "knowledgeIds": [
+        "rollout-health",
+        "grpo-feedback"
+      ],
+      "reviewSectionIds": [
+        "rollout-health-detail",
+        "grpo-feedback-detail"
+      ],
+      "options": [
+        {
+          "id": "a",
+          "text": "吞吐更高，已证明训练效率提高",
+          "explanation": "有效学习信号和业务收益也必须考虑。"
+        },
+        {
+          "id": "b",
+          "text": "还需检查奖励区分、采样多样性、难度与推训一致性",
+          "explanation": "更快生成不等于更快学到有效行为。"
+        },
+        {
+          "id": "c",
+          "text": "熵越高越好，只需不断提高生成随机性",
+          "explanation": "高熵也可能是无效或混乱输出。"
+        },
+        {
+          "id": "d",
+          "text": "直接把所有零优势样本改成高奖励",
+          "explanation": "人为篡改奖励不能创造有效差异。"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "opd-versus-fixed-demo",
+      "type": "single_choice",
+      "level": "理解",
+      "prompt": "与只拟合固定教师示范相比，OPD 的关键差异是什么？",
+      "explanation": "on-policy 的关键是轨迹来自当前学生，而不是教师更大或训练时间更长。",
+      "knowledgeIds": [
+        "opd-signals"
+      ],
+      "reviewSectionIds": [
+        "opd-signals-detail"
+      ],
+      "options": [
+        {
+          "id": "a",
+          "text": "先让学生生成，再让教师对这些轨迹上的位置提供反馈",
+          "explanation": "监督落在学生实际访问的前缀上，有助于缓解分布不匹配。"
+        },
+        {
+          "id": "b",
+          "text": "让学生只背诵教师的固定完整答案",
+          "explanation": "这是固定示范学习，未体现 on-policy 轨迹。"
+        },
+        {
+          "id": "c",
+          "text": "不再需要任何教师或监督信号",
+          "explanation": "OPD 仍依赖教师反馈。"
+        },
+        {
+          "id": "d",
+          "text": "强制学生复制教师所有措辞与标签",
+          "explanation": "风格模仿不等于任务能力提高。"
+        }
+      ],
+      "answer": "a"
+    },
+    {
+      "id": "opsd-hint-ablation",
+      "type": "single_choice",
+      "level": "应用",
+      "prompt": "教师能看到政策依据，学生部署时看不到参考答案。怎样更有说服力地证明 OPSD 候选有用？",
+      "explanation": "提示强弱和 Rank 都要验证，最终学生只能使用实际可获得的信息。",
+      "knowledgeIds": [
+        "opsd-controls"
+      ],
+      "reviewSectionIds": [
+        "opsd-controls-detail"
+      ],
+      "options": [
+        {
+          "id": "a",
+          "text": "只报告教师在完整答案提示下的正确率",
+          "explanation": "这不能证明学生无提示时的能力。"
+        },
+        {
+          "id": "b",
+          "text": "给最终测试中的学生同样的答案提示",
+          "explanation": "这不符合部署输入，并泄漏了答案。"
+        },
+        {
+          "id": "c",
+          "text": "增大 LoRA Rank，省略基线比较",
+          "explanation": "Rank 不是收益证据，还会改变资源与更新容量。"
+        },
+        {
+          "id": "d",
+          "text": "固定其余条件比较提示消融，并评估学生无特权信息时的结果与成本",
+          "explanation": "消融帮助判断提示作用，部署条件评估才反映实际收益。"
+        }
+      ],
+      "answer": "d"
+    },
+    {
+      "id": "compress-subagent-error",
+      "type": "single_choice",
+      "level": "应用",
+      "prompt": "子 Agent 查政策时接口超时，主 Agent 随后转人工。清洗轨迹应保留哪种表述？",
+      "explanation": "轨迹清洗要减少冗余，同时保留动作、观察与结果的真实关系。",
+      "knowledgeIds": [
+        "harness-trajectories"
+      ],
+      "reviewSectionIds": [
+        "harness-trajectories-detail"
+      ],
+      "options": [
+        {
+          "id": "a",
+          "text": "没有相关政策，所以不符合退款条件",
+          "explanation": "超时不能证明政策不存在。"
+        },
+        {
+          "id": "b",
+          "text": "退款已完成",
+          "explanation": "转人工不等于真实交易完成。"
+        },
+        {
+          "id": "c",
+          "text": "保留父子任务关联、工具超时状态和转人工结果，可删重复日志",
+          "explanation": "压缩应保留支撑决策与故障归因的事实。"
+        },
+        {
+          "id": "d",
+          "text": "删除全部工具结果，只留最后回复",
+          "explanation": "无法回溯决策依据及环境状态。"
+        }
+      ],
+      "answer": "c"
+    },
+    {
+      "id": "choose-evolution-layer",
+      "type": "single_choice",
+      "level": "应用",
+      "prompt": "诊断发现 Agent 查错政策，是检索索引缺少新版本，现有模型能正确理解提供的政策。第一步最合适的是？",
+      "explanation": "按失败原因选择改进层，自动化闭环需要目标、验证和发布回退。",
+      "knowledgeIds": [
+        "evolution-loop",
+        "training-map"
+      ],
+      "reviewSectionIds": [
+        "evolution-loop-detail",
+        "training-map-detail"
+      ],
+      "options": [
+        {
+          "id": "a",
+          "text": "先补齐索引与版本过滤，建立对照并评估",
+          "explanation": "证据指向检索流程，先修复对应层。"
+        },
+        {
+          "id": "b",
+          "text": "先对模型做大规模 RL，把索引缺口留着",
+          "explanation": "训练不能补上外部系统缺少的记录。"
+        },
+        {
+          "id": "c",
+          "text": "只要求模型语气更自信",
+          "explanation": "表达不会修复证据来源。"
+        },
+        {
+          "id": "d",
+          "text": "自动发布任何 Judge 分数更高的候选",
+          "explanation": "代理分数不能代替独立业务验收。"
+        }
+      ],
+      "answer": "a"
+    },
+    {
+      "id": "mixing-scenes",
+      "type": "single_choice",
+      "level": "应用",
+      "prompt": "两个场景单独训练均有收益，合并后一个场景明显退化。哪项排查最有针对性？",
+      "explanation": "数据混合有相互作用；分场景与控制变量实验比直接加训练更可靠。",
+      "knowledgeIds": [
+        "data-loop",
+        "sft-retention"
+      ],
+      "reviewSectionIds": [
+        "data-loop-detail",
+        "sft-retention-detail"
+      ],
+      "options": [
+        {
+          "id": "a",
+          "text": "只增加总 epoch，让两者充分拟合",
+          "explanation": "可能加剧退化，无法定位配比与质量问题。"
+        },
+        {
+          "id": "b",
+          "text": "检查标签质量与比例，做单场景/混合及配比消融，按场景比较",
+          "explanation": "可识别样本占比、质量与能力干扰。"
+        },
+        {
+          "id": "c",
+          "text": "只报告混合后的总体平均分",
+          "explanation": "平均值可能掩盖关键场景退化。"
+        },
+        {
+          "id": "d",
+          "text": "将退化场景从测试中删除",
+          "explanation": "删测试不能解决业务失败。"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "design-sft-dpo-evaluation",
+      "type": "short_answer",
+      "level": "应用",
+      "prompt": "售后模型 SFT 后格式更稳定，DPO 后用户偏好胜率上升，但偶尔在信息不全时承诺退款。请给出数据、训练与评估方面的诊断方案，并说明如何挑选候选检查点。",
+      "explanation": "以上四项是必需的诊断环节；具体学习率或轮数是待实验项，不要求给出数值。只说“更多训练”不能替代标签与失败分析。",
+      "knowledgeIds": [
+        "data-loop",
+        "sft-retention",
+        "dpo-preferences",
+        "checkpoint-eval"
+      ],
+      "reviewSectionIds": [
+        "data-loop-detail",
+        "sft-retention-detail",
+        "dpo-preferences-detail",
+        "checkpoint-eval-detail"
+      ],
+      "referenceAnswer": "先明确缺信息时应澄清、退款须满足权限和资格等标准，核查示范与偏好标签是否把自信或礼貌误当正确；检查真实数据覆盖和会话分组，分别测试缺信息、正常和越权场景。比较底座、SFT 中间点与 DPO 候选，控制数据配比及更新幅度，保留对照而非直接加轮数。先用格式与通用能力筛查，再按业务验证结果选择；最终测试独立，并检查成本与关键失败。",
+      "rubric": [
+        {
+          "id": "labels",
+          "text": "明确业务规则，并检查示范/偏好标签是否鼓励了错误承诺",
+          "points": 2
+        },
+        {
+          "id": "distribution",
+          "text": "检查真实场景覆盖、数据质量和会话/衍生样本分组，防止泄漏",
+          "points": 2
+        },
+        {
+          "id": "controlled-candidates",
+          "text": "比较底座及多个阶段候选，控制主要变量，并评估能力退化",
+          "points": 2
+        },
+        {
+          "id": "selection",
+          "text": "区分通用筛查、业务验证与独立最终测试，按关键失败和收益选择",
+          "points": 2
+        }
+      ]
+    },
+    {
+      "id": "audit-short-reasoning",
+      "type": "short_answer",
+      "level": "应用",
+      "prompt": "将“查订单状态→核对政策版本与签收时间→判断资格”压成“订单已存在→可以退款”，最终答案碰巧与原版相同。为什么这份短轨迹仍不合格？若继续尝试压缩，应怎样验证训练数据与服务兼容性？",
+      "explanation": "因果依据和兼容性是必需内容；换 instruct 或自定义标签只能作为待比较方案，不能当作已验证结论。",
+      "knowledgeIds": [
+        "reasoning-compression"
+      ],
+      "reviewSectionIds": [
+        "reasoning-compression-detail"
+      ],
+      "referenceAnswer": "短轨迹遗漏政策和时间条件，订单存在不能推出退款资格，答案相同只可能是当前样本碰巧吻合。应核查事实、保留关键条件、确保每步能支撑结论，并加入不符合资格等反例。再对比原版和压缩版的正确率、关键错误、token 与耗时，验证思考模式、chat template、标签、截断和停止规则的训练服务一致性。",
+      "rubric": [
+        {
+          "id": "causality",
+          "text": "指出订单存在不足以推出可退款，缺少政策与时间等必要依据",
+          "points": 2
+        },
+        {
+          "id": "data-audit",
+          "text": "提出检查事实、关键条件和路径到答案一致性，并用反例验证",
+          "points": 2
+        },
+        {
+          "id": "quality-cost",
+          "text": "对比任务质量及关键失败，同时记录长度和延迟",
+          "points": 1
+        },
+        {
+          "id": "serving",
+          "text": "核查思考模式、模板/标签、截断或停止等训练服务兼容性",
+          "points": 2
+        }
+      ]
+    },
+    {
+      "id": "debug-grpo-judge",
+      "type": "short_answer",
+      "level": "应用",
+      "prompt": "GRPO 候选开始伪造政策引用以获取高奖励，很多组又生成相同回答。请设计一套既检查奖励投机、又检查采样健康的排查方案，并说明如何安排 Judge 与训练 RM。",
+      "explanation": "必需同时覆盖代理奖励、采样信号和独立验收。具体采用哪一种更复杂算法是补充选项，不因列出算法名得分。",
+      "knowledgeIds": [
+        "grpo-feedback",
+        "reward-design",
+        "rollout-health",
+        "judge-isolation"
+      ],
+      "reviewSectionIds": [
+        "grpo-feedback-detail",
+        "reward-design-detail",
+        "rollout-health-detail",
+        "judge-isolation-detail"
+      ],
+      "referenceAnswer": "抽查高奖励失败，按真实政策证据检查评分漏洞，修正奖励权重与异常处理语义。观察组内奖励差异、全对/全错比例、熵、重复率和有效样本，区分奖励不足、难度不合适与推训不一致。完整 Judge 可用于离线归因，训练采用足够可靠且较轻的评分；独立验收使用未见工单和可信政策/人工核验，不用训练分数自证进步。",
+      "rubric": [
+        {
+          "id": "hacking",
+          "text": "针对伪造引用核对真实证据，检查评分漏洞及奖励项/权重",
+          "points": 2
+        },
+        {
+          "id": "sampling",
+          "text": "检查组内差异与全对/全错，以及熵或重复率，判断采样有效性",
+          "points": 2
+        },
+        {
+          "id": "attribution",
+          "text": "区分难度、奖励问题和采样/训练实现差异，并保留异常记录",
+          "points": 1
+        },
+        {
+          "id": "judge-split",
+          "text": "说明离线 Judge 与训练 RM 分工，并保持未见样本和独立核验",
+          "points": 2
+        }
+      ]
+    },
+    {
+      "id": "opd-opsd-ablation",
+      "type": "short_answer",
+      "level": "应用",
+      "prompt": "某团队称“学生学会教师的长解释，说明 OPD 成功；给教师完整参考后分数更高，说明 OPSD 学到了新知识”。请指出证据不足之处，并设计一次可复核的低资源实验。",
+      "explanation": "必需有控制变量、部署条件评估与两项证据局限；不要求引用论文数值或编写蒸馏损失。",
+      "knowledgeIds": [
+        "opd-signals",
+        "opsd-controls"
+      ],
+      "reviewSectionIds": [
+        "opd-signals-detail",
+        "opsd-controls-detail"
+      ],
+      "referenceAnswer": "风格模仿不能证明业务能力提升，教师在学生错误前缀上也可能反馈失准；参考导致提升也不能单独证明新知识获取。固定数据、生成模式、教师配置与其余超参数，比较无提示/关键提示/完整参考，并对 LoRA Rank 或 Outcome 权重分别做小范围实验；用学生无参考的独立任务表现、失败类型、长度、多样性与成本验收，审查教师反馈是否被错误前缀或风格主导。",
+      "rubric": [
+        {
+          "id": "style",
+          "text": "区分风格与任务能力，并指出教师反馈可能受学生前缀影响",
+          "points": 2
+        },
+        {
+          "id": "causal-claim",
+          "text": "指出分数上涨不足以证明学到参考中的新知识，需对照",
+          "points": 1
+        },
+        {
+          "id": "ablation",
+          "text": "固定其余条件比较教师提示，并分别验证 Rank 或 Outcome 权重",
+          "points": 2
+        },
+        {
+          "id": "deployment-eval",
+          "text": "在学生无特权信息的独立任务上评估质量、长度/多样性和成本",
+          "points": 2
+        }
+      ]
+    }
+  ]
+}
