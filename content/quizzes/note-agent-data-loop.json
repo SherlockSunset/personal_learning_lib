@@ -1,0 +1,402 @@
+{
+  "noteId": "note-agent-data-loop",
+  "version": 1,
+  "questions": [
+    {
+      "id": "verifier-needs-checks",
+      "type": "true_false",
+      "level": "辨析",
+      "prompt": "单元测试可以作为 verifier，但仍需检查它能否区分原始缺陷和有效修复，并防范修改测试等行为。",
+      "answer": true,
+      "explanation": "验证机制也会出错。标准补丁通过、原始缺陷失败是基础区分检查，防奖励投机还需要限制或检测测试被改动。",
+      "knowledgeIds": [
+        "verifier-trust"
+      ],
+      "reviewSectionIds": [
+        "verifier-detail"
+      ]
+    },
+    {
+      "id": "temperature-is-coverage",
+      "type": "true_false",
+      "level": "辨析",
+      "prompt": "想补齐不同业务领域的任务覆盖，只提高生成温度就能替代领域与技能种子的设计。",
+      "answer": false,
+      "explanation": "温度主要增加固定任务下的输出或解法变化；领域、技能和难度覆盖需要显式设计任务种子。",
+      "knowledgeIds": [
+        "seed-diversity"
+      ],
+      "reviewSectionIds": [
+        "distribution-detail"
+      ]
+    },
+    {
+      "id": "success-means-quality",
+      "type": "true_false",
+      "level": "辨析",
+      "prompt": "一条轨迹只要最终通过测试，其重复工具调用和无效重试就无需再筛查。",
+      "answer": false,
+      "explanation": "最终成功不能证明交互过程高效或合理，需要识别无效重复和作弊；合理的纠错过程则可能值得保留。",
+      "knowledgeIds": [
+        "trajectory-quality"
+      ],
+      "reviewSectionIds": [
+        "environment-trajectory-detail"
+      ]
+    },
+    {
+      "id": "replay-needs-evaluation",
+      "type": "true_false",
+      "level": "辨析",
+      "prompt": "保留通用样本进行 replay 后，仍应通过配比实验同时检查专项收益和通用能力。",
+      "answer": true,
+      "explanation": "replay 是缓解专项训练造成能力退化的手段，不能保证固定配比适用于所有模型与任务，仍需消融和回归评测。",
+      "knowledgeIds": [
+        "mixture-replay"
+      ],
+      "reviewSectionIds": [
+        "alignment-lineage-detail"
+      ]
+    },
+    {
+      "id": "eval-before-generation",
+      "type": "single_choice",
+      "level": "应用",
+      "prompt": "团队准备验证一批新合成数据是否有效，哪个起步方案最符合本篇思路？",
+      "answer": "b",
+      "options": [
+        {
+          "id": "a",
+          "text": "先生成百万条，之后用训练 loss 下降作为唯一验收",
+          "explanation": "训练拟合改善不等于真实业务收益，也没有监测通用能力。"
+        },
+        {
+          "id": "b",
+          "text": "从真实请求建验证集，以小模型消融初筛，并保留通用回归与最终独立测试",
+          "explanation": "先定义可复核的收益，再比较数据方案，同时保留最终验收边界。"
+        },
+        {
+          "id": "c",
+          "text": "用最终测试集逐条修改训练数据，直到测试全对",
+          "explanation": "反复依据最终测试改数据会污染验收边界，让效果估计偏乐观。"
+        }
+      ],
+      "explanation": "小规模消融提供初筛证据；同一验证集反复用于选方案后，需要另留最终测试集，最后还应在目标模型上验证。",
+      "knowledgeIds": [
+        "eval-first"
+      ],
+      "reviewSectionIds": [
+        "eval-loop-detail"
+      ]
+    },
+    {
+      "id": "difficulty-with-broken-env",
+      "type": "single_choice",
+      "level": "应用",
+      "prompt": "一组任务在目标模型多次采样中全部失败，日志显示大量依赖安装错误，下一步最合理的是？",
+      "answer": "c",
+      "options": [
+        {
+          "id": "a",
+          "text": "直接认定任务太难，永久删除",
+          "explanation": "失败可能由环境导致，尚不能将它归因为模型能力不足。"
+        },
+        {
+          "id": "b",
+          "text": "把采样次数增加十倍，其余保持不变",
+          "explanation": "重复坏环境会增加成本而不能澄清任务难度。"
+        },
+        {
+          "id": "c",
+          "text": "先修复并验证环境，再在固定采样和工具预算下重新估计难度",
+          "explanation": "先排除环境坏题，再比较模型表现和 pass@k。"
+        }
+      ],
+      "explanation": "动态难度必须建立在可运行任务上。pass@k 是 k 次尝试至少成功一次的概率，比较设置需要一致。",
+      "knowledgeIds": [
+        "difficulty-balance",
+        "environment-assets"
+      ],
+      "reviewSectionIds": [
+        "distribution-detail",
+        "environment-trajectory-detail"
+      ]
+    },
+    {
+      "id": "leakage-and-task-weight",
+      "type": "single_choice",
+      "level": "应用",
+      "prompt": "训练与评测来自同一仓库的相近提交，且某任务生成了大量重复轨迹。哪项调整最有针对性？",
+      "answer": "a",
+      "options": [
+        {
+          "id": "a",
+          "text": "按仓库与时间隔离，做文本或语义去重及污染核查，并限制单任务轨迹数",
+          "explanation": "同时处理同源信息泄漏和重复任务被隐式加权的问题。"
+        },
+        {
+          "id": "b",
+          "text": "把所有轨迹随机打乱后按行切分",
+          "explanation": "同任务或近似提交仍可能分布在训练与评测两侧。"
+        },
+        {
+          "id": "c",
+          "text": "只删除完全相同的文件名",
+          "explanation": "文件名不同并不表示语义不同，也无法解决单任务重复加权。"
+        }
+      ],
+      "explanation": "数据卫生既关系到评测可信度，也关系到训练分布；单靠随机分行或文件名检查不足。",
+      "knowledgeIds": [
+        "data-hygiene"
+      ],
+      "reviewSectionIds": [
+        "distribution-detail"
+      ]
+    },
+    {
+      "id": "environment-investment",
+      "type": "single_choice",
+      "level": "应用",
+      "prompt": "已有大量“问题—最终答案”对，团队还想持续采样 Agent 工具交互并复现结果，最应补齐什么？",
+      "answer": "b",
+      "options": [
+        {
+          "id": "a",
+          "text": "只给最终答案统一排版",
+          "explanation": "统一排版不能提供可执行工具环境和反馈。"
+        },
+        {
+          "id": "b",
+          "text": "可重置且可复现的环境、明确任务与验收验证器",
+          "explanation": "这是反复采样交互轨迹、比较策略及复现实验的基础。"
+        },
+        {
+          "id": "c",
+          "text": "让模型用自然语言猜测工具执行结果",
+          "explanation": "虚构观察会破坏交互真实性和可验证性。"
+        }
+      ],
+      "explanation": "Agent 训练的持续数据来源依赖环境、任务与验证器；依赖和状态管理影响复现，吞吐影响采样成本。",
+      "knowledgeIds": [
+        "environment-assets"
+      ],
+      "reviewSectionIds": [
+        "environment-trajectory-detail"
+      ]
+    },
+    {
+      "id": "harness-mismatch",
+      "type": "single_choice",
+      "level": "应用",
+      "prompt": "离线训练中表现正常，上线后模型频繁生成旧工具字段，哪项排查最直接？",
+      "answer": "c",
+      "options": [
+        {
+          "id": "a",
+          "text": "先增加知识问答数据，忽略工具格式",
+          "explanation": "新增问答数据不能直接修复工具接口分布差异。"
+        },
+        {
+          "id": "b",
+          "text": "把所有失败轨迹当作高难样本保留",
+          "explanation": "尚未查明失败来自难度还是接口不一致。"
+        },
+        {
+          "id": "c",
+          "text": "核对训练和部署的工具 schema、系统提示、结果回填与截断规则",
+          "explanation": "旧字段表明可能存在训练与部署 harness 错位。"
+        }
+      ],
+      "explanation": "模型不仅学习任务知识，也学习工具和上下文接口；先检查接口一致性，再讨论数据规模或难度。",
+      "knowledgeIds": [
+        "harness-alignment"
+      ],
+      "reviewSectionIds": [
+        "alignment-lineage-detail"
+      ]
+    },
+    {
+      "id": "lineage-and-retention",
+      "type": "single_choice",
+      "level": "应用",
+      "prompt": "新数据批次在某过滤环节大量被淘汰，希望判断是生成质量差、环境故障还是标准变严，应优先查看什么？",
+      "answer": "a",
+      "options": [
+        {
+          "id": "a",
+          "text": "逐条来源、模型与提示词版本、过滤原因，以及分环节留存率和样本",
+          "explanation": "可追溯字段与人工核查能支持区分不同原因。"
+        },
+        {
+          "id": "b",
+          "text": "只看最终留下多少条",
+          "explanation": "最终总量无法说明哪一步出问题及具体原因。"
+        },
+        {
+          "id": "c",
+          "text": "直接关闭留存率最低的过滤器",
+          "explanation": "低留存可能意味着确实存在大量坏数据，不能据此判断过滤无用。"
+        }
+      ],
+      "explanation": "留存率是定位线索，不是根因结论；应结合版本、失败原因和样本检查再调整。",
+      "knowledgeIds": [
+        "data-lineage"
+      ],
+      "reviewSectionIds": [
+        "alignment-lineage-detail"
+      ]
+    },
+    {
+      "id": "audit-fifty-boundary",
+      "type": "single_choice",
+      "level": "应用",
+      "prompt": "每批人工抽检 50 条都没有发现问题，哪种解读最恰当？",
+      "answer": "b",
+      "options": [
+        {
+          "id": "a",
+          "text": "已经证明整批数据零错误，可以取消自动验证",
+          "explanation": "有限抽检不能证明总体无错，人工与自动验证应互补。"
+        },
+        {
+          "id": "b",
+          "text": "这是当前样本中的观察，仍需关注抽样覆盖及自动验证，并核查误保留和误淘汰",
+          "explanation": "抽检结论受样本量和选择方式影响，50 条不是质量保证。"
+        },
+        {
+          "id": "c",
+          "text": "下一批只抽检最容易的合成样本就够了",
+          "explanation": "会遗漏真实数据、困难任务和过滤边界的风险。"
+        }
+      ],
+      "explanation": "作者的抽检数量是经验建议。按来源、任务和难度分层，并检查保留与淘汰样本，更容易发现自动指标的盲点。",
+      "knowledgeIds": [
+        "human-audit"
+      ],
+      "reviewSectionIds": [
+        "alignment-lineage-detail"
+      ]
+    },
+    {
+      "id": "repair-agent-closed-loop",
+      "type": "short_answer",
+      "level": "应用",
+      "prompt": "为代码修复 Agent 设计一个最小数据闭环。说明数据划分、验证器验收和环境复现各如何做，并指出最终如何判断专项收益是否值得保留。",
+      "referenceAnswer": "从真实问题单形成任务，按仓库和时间隔离训练候选池、验证集和最终测试集；验证集用于选方案，最终测试不参与选择。验证器应使原始缺陷失败、标准补丁通过，并防测试修改等作弊。固定依赖、运行命令、工具定义、状态和截断规则以复现轨迹。小模型消融初筛后，在目标模型的最终测试与通用回归集上验收专项收益及能力退化，必要时调整专项与通用 replay 配比。",
+      "rubric": [
+        {
+          "id": "split",
+          "text": "区分训练候选、验证与最终测试，提出仓库或时间隔离，并说明最终测试不参与选择。",
+          "points": 2
+        },
+        {
+          "id": "verifier",
+          "text": "检查原始缺陷失败、标准补丁通过，并提出防改测试等作弊措施。",
+          "points": 2
+        },
+        {
+          "id": "environment",
+          "text": "固定依赖、运行命令和工具或状态规则，使环境与轨迹可复现。",
+          "points": 2
+        },
+        {
+          "id": "acceptance",
+          "text": "以消融初筛、目标模型最终测试和通用回归共同决定是否保留数据或调整配比。",
+          "points": 2
+        }
+      ],
+      "explanation": "必需项分别是数据边界、评分区分能力、环境复现与效果验收；具体容器产品或训练算法不是本题必需条件。",
+      "knowledgeIds": [
+        "eval-first",
+        "verifier-trust",
+        "environment-assets",
+        "mixture-replay"
+      ],
+      "reviewSectionIds": [
+        "practice-detail",
+        "eval-loop-detail",
+        "verifier-detail"
+      ]
+    },
+    {
+      "id": "distribution-and-trajectories",
+      "type": "short_answer",
+      "level": "应用",
+      "prompt": "一批轨迹都能通过测试，但多数来自同一类任务，且常出现长时间重复调用。请分别从任务多样性、难度、重复权重和过程质量提出改进。",
+      "referenceAnswer": "按领域、技能、难度及真实场景扩展任务种子，而不是只提高温度；用固定 k、采样设置和工具预算重新估计 pass@k，随模型变化重测，先排除环境坏题；对文本或语义去重、评测去污染，并设置单任务轨迹数上限；筛查无效绕圈和重复动作，但保留有因果依据的探索及出错后正确恢复的轨迹。",
+      "rubric": [
+        {
+          "id": "seeds",
+          "text": "通过领域、技能、难度或真实场景设计任务种子，并区分温度的作用。",
+          "points": 2
+        },
+        {
+          "id": "difficulty",
+          "text": "在固定采样和预算下动态评估难度，并先排查环境失败。",
+          "points": 2
+        },
+        {
+          "id": "weight",
+          "text": "提出去重或去污染，并设置单任务轨迹数量上限。",
+          "points": 2
+        },
+        {
+          "id": "process",
+          "text": "过滤无效重复，同时保留合理探索和纠错，不把成功或最短当作唯一标准。",
+          "points": 2
+        }
+      ],
+      "explanation": "四项改进解决不同问题：任务覆盖、学习难度、隐式权重和行为质量；仅删长轨迹或调温度不足以替代它们。",
+      "knowledgeIds": [
+        "seed-diversity",
+        "difficulty-balance",
+        "data-hygiene",
+        "trajectory-quality"
+      ],
+      "reviewSectionIds": [
+        "distribution-detail",
+        "environment-trajectory-detail"
+      ]
+    },
+    {
+      "id": "deployment-and-audit-plan",
+      "type": "short_answer",
+      "level": "应用",
+      "prompt": "某次专项训练后线上工具调用变差，通用问答也下降，但保留下来的 50 条抽检样本未见错误。请提出部署对齐、数据配比和质量追溯的排查方案，并解释抽检结果的边界。",
+      "referenceAnswer": "先比较训练与部署的工具 schema、系统提示、结果回填和截断规则，定位接口错位；检查专项与通用数据配比，通过 replay 配比消融和通用回归验证能力退化；按来源、生成模型、提示词及过滤器版本追溯批次，结合各阶段留存率核查保留和淘汰样本；按来源、难度和任务类型分层抽查。50 条未发现问题只说明这批样本中的观察，不能保证整批无错或排除部署差异。",
+      "rubric": [
+        {
+          "id": "harness",
+          "text": "比较训练和部署的工具、提示或上下文规则，定位接口差异。",
+          "points": 2
+        },
+        {
+          "id": "mixture",
+          "text": "对专项与通用 replay 配比做消融，并查看业务和通用回归表现。",
+          "points": 2
+        },
+        {
+          "id": "lineage",
+          "text": "结合逐条来源与版本、过滤原因及分环节留存率定位批次问题。",
+          "points": 2
+        },
+        {
+          "id": "audit",
+          "text": "解释 50 条抽检不构成总体质量保证，并扩大到分层的保留与淘汰样本核查。",
+          "points": 2
+        }
+      ],
+      "explanation": "工具格式退化、通用遗忘和抽样盲区可能同时存在；没有发现样本错误并不等于排除了训练分布或部署问题。",
+      "knowledgeIds": [
+        "harness-alignment",
+        "mixture-replay",
+        "data-lineage",
+        "human-audit"
+      ],
+      "reviewSectionIds": [
+        "alignment-lineage-detail",
+        "practice-detail"
+      ]
+    }
+  ]
+}
