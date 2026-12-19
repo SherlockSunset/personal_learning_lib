@@ -3,7 +3,7 @@ const AnnotationUI=(()=>{
  let current=null,pending=null,editing=null,returnFocus=null;
  const toolbar=document.createElement('div');toolbar.className='annotation-selection';toolbar.hidden=true;toolbar.innerHTML='<span>选中文字</span><button type="button" data-annotation="highlight">划线</button><button type="button" data-annotation="note">添加备注</button><button type="button" data-annotation="dismiss">取消</button>';document.body.append(toolbar);
  const dialog=document.createElement('dialog');dialog.className='annotation-dialog';dialog.setAttribute('aria-label','文章标注与备注');document.body.append(dialog);
- function store(id){if(!stores.has(id)){let storage;try{storage=window.localStorage;}catch{storage={getItem(){throw Error();}};}stores.set(id,AnnotationCore.createStore(storage,id));}return stores.get(id);}
+ function store(id){if(!stores.has(id)){let storage;try{storage=Study.storage;}catch{storage={getItem(){throw Error();}};}stores.set(id,AnnotationCore.createStore(storage,id));}return stores.get(id);}
  function message(text){const el=document.getElementById('annotation-status');if(el)el.textContent=text;}
  function blocks(){return [...document.querySelectorAll('#detail .point[id] .point-body p, #detail .point[id] .point-body pre code')].filter(el=>!el.closest('figure'));}
  function render(){if(!current)return;const s=store(current.id),items=s.record.items;document.querySelectorAll('#detail .annotation-pin').forEach(el=>el.remove());let placed=0;

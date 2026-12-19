@@ -25,6 +25,10 @@ jobs:
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
       - name: Validate content and build static site
+        env:
+          ZHIXU_SYNC: ${{ vars.ZHIXU_SYNC }}
+          ZHIXU_SUPABASE_URL: ${{ vars.ZHIXU_SUPABASE_URL }}
+          ZHIXU_SUPABASE_PUBLISHABLE_KEY: ${{ vars.ZHIXU_SUPABASE_PUBLISHABLE_KEY }}
         run: npm run validate
       - name: Verify build output
         shell: bash

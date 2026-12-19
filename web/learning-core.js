@@ -24,5 +24,5 @@ export const LearningCore=(()=>{
   function save(){if(temporary)return;try{storage.setItem(key,JSON.stringify(record));warning='';}catch{temporary=true;warning='阅读记录仅临时保存在本页：浏览器存储不可用或空间不足，刷新后可能丢失。';}}
   return {get record(){return record;},get warning(){return warning;},read(now=new Date()){const stamp=now.toISOString();if(record.reads.length&&stamp<record.reads.at(-1))return false;record.reads.push(stamp);save();return true;},review(now=new Date()){if(status(record,now)!=='待复习')return false;record.reviews.push(now.toISOString());save();return true;}};
  }
- return {intervals,due,status,dayKey,plan,createStore};
+ return {validate,intervals,due,status,dayKey,plan,createStore};
 })();

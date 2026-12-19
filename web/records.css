@@ -1,0 +1,10 @@
+.records-panel h3{margin:18px 0 6px}
+.records-panel p,.records-panel summary{font-size:14px;line-height:1.7;margin:8px 0;overflow-wrap:anywhere}
+.records-panel pre{font:13px/1.6 monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:220px;overflow:auto;background:#f3f6f4;padding:12px}
+.records-panel select,.records-panel input{border:1px solid var(--line);border-radius:8px;max-width:100%;padding:8px;background:white;font:inherit;color:inherit}
+.records-panel form{display:grid;gap:8px}
+.records-panel button{margin:4px 6px 4px 0}
+.restore-line{padding:12px 0;border-top:1px solid var(--line);font-size:14px;overflow-wrap:anywhere}
+.restore-line select{display:block;margin-top:8px}
+.records-panel [role=status]{color:#955127}
+@media(max-width:640px){.header-right .header-note,.header-right .avatar{display:none}.breadcrumb{overflow:hidden;white-space:nowrap}.records-export{max-width:48vw;overflow:hidden;text-overflow:ellipsis}}

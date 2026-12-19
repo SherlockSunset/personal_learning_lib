@@ -23,13 +23,19 @@ const annotationUI=await fs.readFile(path.join(root,'web/annotations.js'),'utf8'
 const recordsUI=await fs.readFile(path.join(root,'web/records.js'),'utf8');
 const serialized=JSON.stringify(notes).replace(/</g,'\\u003c').replace(/>/g,'\\u003e').replace(/&/g,'\\u0026');
 const serializedQuizzes=JSON.stringify(quizzes).replace(/</g,'\\u003c').replace(/>/g,'\\u003e').replace(/&/g,'\\u0026');
-const script='const LIBRARY_DATA='+serialized+';\nconst LIBRARY_QUIZZES='+serializedQuizzes+';\n'+quizCore+'\n'+quizUI+'\n'+learningCore+'\n'+reviewCharts+'\n'+learningUI+'\n'+annotationCore+'\n'+annotationUI+'\n'+recordsCore+'\n'+recordsUI+'\n'+summaryUI+'\n'+coursesUI+'\n'+js;
+const cloud=process.env.ZHIXU_SYNC==='supabase';
+const config=cloud?{url:process.env.ZHIXU_SUPABASE_URL,key:process.env.ZHIXU_SUPABASE_PUBLISHABLE_KEY}:null;
+if(cloud&&(!/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(config.url)||!/^sb_publishable_[a-zA-Z0-9_-]+$/.test(config.key)))throw Error('需要有效的 Supabase 项目地址和 publishable key，禁止使用私钥');
+const modules=await Promise.all(['restore','sync-core','supabase','study'].map(async name=>(await fs.readFile(path.join(root,'web',name+'.js'),'utf8')).replace(/^export /gm,'')));
+const storageJS='const SYNC_CONFIG='+JSON.stringify(config)+';\n'+modules.join('\n');
+const recordsCSS=await fs.readFile(path.join(root,'web/records.css'),'utf8');
+const script='const LIBRARY_DATA='+serialized+';\nconst LIBRARY_QUIZZES='+serializedQuizzes+';\n'+quizCore+'\n'+quizUI+'\n'+learningCore+'\n'+reviewCharts+'\n'+learningUI+'\n'+annotationCore+'\n'+annotationUI+'\n'+recordsCore+'\n'+storageJS+'\n'+recordsUI+'\n'+summaryUI+'\n'+coursesUI+'\n'+js;
 new vm.Script(script);
 const output=path.join(root,'dist');
 // Only the fixed generated output is cleaned; content stays in content/.
 await fs.rm(output,{recursive:true,force:true});
 await fs.mkdir(output,{recursive:true});
-await fs.writeFile(path.join(output,'index.html'),html.replace('/*__STYLE__*/',()=>css+'\n'+summaryCSS+'\n'+coursesCSS).replace('/*__APP__*/',()=>script));
+await fs.writeFile(path.join(output,'index.html'),html.replace('/*__STYLE__*/',()=>css+'\n'+summaryCSS+'\n'+coursesCSS+'\n'+recordsCSS).replace('/*__APP__*/',()=>script));
 await fs.writeFile(path.join(output,'.nojekyll'),'');
 for(const image of new Set(notes.flatMap(getImagePaths))){const destination=path.join(output,image);await fs.mkdir(path.dirname(destination),{recursive:true});await fs.copyFile(path.join(root,'content',image),destination);}
 console.log('Built GitHub Pages static site: '+notes.length+' notes → dist/');

@@ -1,0 +1,56 @@
+// Optional offline integration test. No connection to an actual Supabase project.
+import {snapshot} from './backup-study.mjs';
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import {cloudClient} from '../web/supabase.js';
+import {createReplica} from '../web/sync-core.js';
+const {PGlite}=await import(process.env.PGLITE_MODULE||'@electric-sql/pglite');
+const pg=new PGlite();
+try{
+ const first=crypto.randomUUID(),second=crypto.randomUUID();
+ await pg.exec(`create role authenticated; create role anon; create schema auth;
+ create table auth.users(id uuid primary key);insert into auth.users values ('${first}'),('${second}');
+ create function auth.uid() returns uuid language sql as $$ select current_setting('test.uid')::uuid $$;
+ grant usage on schema auth to authenticated;`);
+ await pg.exec(await fs.readFile('supabase/migrations/202612200001_study.sql','utf8'));
+ await pg.exec('set role anon');
+ await assert.rejects(pg.query("select public.zhixu_sync('pull','{}')"),/permission denied/);
+ await pg.exec('set role authenticated');
+ const as=uid=>pg.query("select set_config('test.uid',$1,false)",[uid]);
+ await as(first);
+ const key='zhixu-summary-v1:note-1';
+ const sql=async(action,data)=>(await pg.query('select public.zhixu_sync($1,$2) as result',[action,JSON.stringify(data)])).rows[0].result;
+ const transport=async(url,options)=>{
+  if(url.includes('/auth/'))return Response.json({user:{id:first,email:'a@example.org'},access_token:'public-test-session',refresh_token:'test',expires_at:Date.now()/1000+3600});
+  assert.equal(options.headers.Authorization,'Bearer public-test-session');
+  const {action_name,payload}=JSON.parse(options.body);
+  return Response.json(await sql(action_name,payload));
+ };
+ const client=cloudClient({url:'https://unit.invalid',key:'test'},()=>{},transport);
+ const user=await client('login',{name:'a@example.org',password:'test'});
+ const call=(action,data={})=>client(action,data,user);
+ const device=()=>{const m=new Map();return createReplica({getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v)},first,()=>{});};
+ const a=device(),b=device();
+ a.local.setItem(key,'{"text":"a","updated":null}');
+ const sent=a.pending()[0],v=await call('put',sent);
+ assert.equal(v.rev,1);assert.deepEqual(await call('put',sent),v);
+ a.ack(sent,v.rev);b.resolve(b.changes(await call('pull')));
+ b.local.setItem(key,'{"text":"b","updated":null}');a.local.setItem(key,'{"text":"a2","updated":null}');
+ assert.equal((await call('put',a.pending()[0])).rev,2);
+ assert.ok((await call('put',b.pending()[0])).conflict);
+ const conflict=b.changes(await call('pull'))[0];
+ assert.equal(conflict.conflict,true);b.resolve([{...conflict,keep:true}]);
+ assert.equal((await call('put',b.pending()[0])).rev,3);
+ assert.equal((await call('history',{key})).length,3);
+ for(let rev=0;rev<2;rev++)await call('put',{key:'zhixu-courses-v1',rev,op:crypto.randomUUID(),value:'[]'});
+ assert.equal((await pg.query('select * from zhixu_private.study_records')).rows.length,4);
+ const archive=await snapshot(client,user);
+ assert.equal(archive.summaryHistory.length,3);
+ assert.equal(archive.storage.localStorage.length,2);
+ assert.ok(!JSON.stringify(archive).includes(user.token));
+ await as(second);
+ assert.deepEqual(await call('pull'),[]);assert.deepEqual(await call('history',{key}),[]);
+ assert.equal((await pg.query('select * from zhixu_private.study_records')).rows.length,0);
+ await assert.rejects(pg.query("insert into zhixu_private.study_records values($1,$2,4,$3,'{}',now())",[first,key,crypto.randomUUID()]),/row-level security/);
+ console.log('Passed: offline PostgreSQL migration, Supabase transport, two replicas, conflicts, history, retry, RLS and anonymous denial.');
+}finally{await pg.close();}
