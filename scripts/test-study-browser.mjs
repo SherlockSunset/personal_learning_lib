@@ -72,13 +72,16 @@ try{
  await login(a);
  assert.equal(await a.inputValue(input),'');
  await a.fill(input,'账号总结');
+ await a.evaluate(()=>Desk.put('task',{title:'账号疑问',state:'待学习',priority:'普通'}));
  await a.waitForFunction(()=>document.querySelector('.records-export').textContent.includes('已同步'));
  await login(b);assert.equal(await b.inputValue(input),'账号总结');
+ assert.equal(await b.evaluate(()=>Desk.list('task')[0].fields.title),'账号疑问');
  await b.click(button);await b.getByText('总结历史',{exact:true}).click();
  await b.waitForSelector('[data-results] pre');
  assert.equal(await b.locator('[data-results] pre').first().textContent(),'账号总结');
  await Promise.all([b.waitForEvent('load'),b.getByText('退出',{exact:true}).click()]);
  await b.goto(base+note);assert.equal(await b.inputValue(input),'访客笔记');
+ assert.equal(await b.evaluate(()=>Desk.list('task').length),0);
  assert.deepEqual(errors,[]);
  const copy=path.join(dir,'backup.sqlite');await repo.snapshot(copy);
  const restored=repository(copy);

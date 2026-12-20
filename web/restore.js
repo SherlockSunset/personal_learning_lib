@@ -1,7 +1,7 @@
 // Also used at the account boundary before accepting remote data.
 export function createRestore({LearningCore,AnnotationCore,QuizCore},quizzes={}){
  const course='zhixu-courses-v1',json=JSON.stringify;
- const match=k=>/^zhixu-(reading|annotations|summary|quiz)-v1:([a-z0-9_-]{1,150})$/.exec(k);
+ const match=k=>/^zhixu-(reading|annotations|summary|quiz|desk)-v1:([a-z0-9_-]{1,150})$/.exec(k);
  const obj=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
  const id=x=>typeof x==='string'&&/^[a-z0-9_-]{1,160}$/i.test(x);
  const date=x=>typeof x==='string'&&Number.isFinite(Date.parse(x));
@@ -26,8 +26,42 @@ export function createRestore({LearningCore,AnnotationCore,QuizCore},quizzes={})
    return;
   }
   const m=match(key);check(m&&obj(r));
+  if(m[1]==='desk'){
+   check(id(r.id)&&m[2]===r.kind+'_'+r.id&&['pin','task','card','reason','prefs','topic','node','project','report','exam'].includes(r.kind)&&date(r.created)&&date(r.updated));
+   check(obj(r.fields)&&Object.values(r.fields).every(v=>typeof v==='string'));
+   check(Array.isArray(r.links)&&r.links.every(x=>typeof x==='string'));
+   const f=r.fields;
+   if(r.kind==='pin')check(['0','1'].includes(f.on));
+   if(r.kind==='reason')check(!!f.reason);
+   if(r.kind==='prefs'){
+    const order=f.order?.split('，')||[],days=f.intervals?.split(/[,， ]+/).map(Number)||[];
+    check(order.length===6&&['待自评','复习文章','到期卡片','待巩固','待总结','继续阅读'].every(x=>order.includes(x)));
+    check(days.length===6&&days.every((d,i)=>Number.isInteger(d)&&d>=1&&d<=365&&(!i||d>days[i-1])));
+    check(Number.isInteger(+f.minutes)&&+f.minutes>0&&+f.minutes<=1440);
+   }
+   if(r.kind==='node')check(f.order?.trim()&&Number.isFinite(+f.order)&&f.goal?.trim()&&['待学习','进行中','已完成'].includes(f.state));
+   if(r.kind==='task')check(['优先','普通','稍后'].includes(f.priority)&&
+    (f.state==='待学习'||f.state==='已解决'&&f.proof?.trim()));
+   if(r.kind==='exam'){
+    check(['draft','submitted'].includes(r.fields.state)&&responses(r.responses)&&r.links.length>0&&new Set(r.links).size===r.links.length);
+    check(r.links.every(k=>/^[a-z0-9_-]+:[0-9]+-[a-f0-9]+:[a-z0-9-]+$/.test(k)));
+    if(r.fields.state==='submitted')check(date(r.fields.submitted));
+   }
+   if(r.kind==='project')check(f.checks?.trim()&&(!f.first||date(f.first)));
+   if(r.kind==='report')check(r.fields.snapshot?.trim()&&r.fields.range?.trim());
+   if(r.kind==='card'){
+    const day=v=>/^\d{4}-\d{2}-\d{2}$/.test(v)&&date(v);
+    check(['0','1'].includes(f.paused)&&r.fields.answer?.trim()&&day(r.fields.due)&&Array.isArray(r.history)&&r.history.every(h=>
+     date(h.at)&&day(h.day)&&day(h.due)&&Number.isInteger(h.level)&&h.level>=0&&h.level<=5&&['忘记','有点困难','记得','非常熟悉'].includes(h.rating)));
+   }
+   check(typeof r.fields.title==='string'&&r.fields.title.trim());
+   return;
+  }
   if(m[1]==='reading')LearningCore.validate(r);
-  if(m[1]==='summary')check(typeof r.text==='string'&&(r.updated===null||date(r.updated)));
+  if(m[1]==='summary'){
+   const valid=s=>obj(s)&&['title','source'].every(k=>s[k]===undefined||typeof s[k]==='string')&&typeof s.text==='string'&&(s.updated===null||date(s.updated))&&(s.complete===undefined||typeof s.complete==='boolean');
+   check(valid(r)&&(!('history' in r)||Array.isArray(r.history)&&r.history.every(valid)));
+  }
   if(m[1]==='annotations')check(AnnotationCore.valid(r)&&distinct(r.items));
   if(m[1]!=='quiz')return;
   check(!QuizCore.createStore({getItem:()=>json(r)},key).warning&&r.attempts.length<=30&&distinct(r.attempts));
@@ -82,7 +116,7 @@ export function createRestore({LearningCore,AnnotationCore,QuizCore},quizzes={})
      const before=storage.getItem(key);
      let current=null,broken=false;
      if(before!==null)try{current=JSON.parse(before);validate(key,current);}catch{broken=true;}
-     rows.set(key,{key,before,current,broken,choices:[],orphan:key!==course&&!known.has(match(key)[2])});
+     rows.set(key,{key,before,current,broken,choices:[],orphan:key!==course&&!key.startsWith("zhixu-desk-")&&!known.has(match(key)[2])});
     }
     const row=rows.get(key);
     if(!row.choices.some(x=>same(value,x.value)))row.choices.push({source,value});

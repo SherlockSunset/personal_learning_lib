@@ -48,7 +48,7 @@ const Study=(()=>{
  if(user){
   const store=replica.local;
   const set=store.setItem,batch=store.batch;
-  store.setItem=(k,v)=>{set(k,v);short('待同步');schedule(/summary|quiz/.test(k)?1000:0);};
+  store.setItem=(k,v)=>{set(k,v);short('待同步');schedule(/summary|quiz|reading|desk-v1:exam_/.test(k)?1000:0);};
   store.batch=rows=>{const count=batch(rows);schedule(0);return count;};
   addEventListener('online',()=>schedule(0));
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)schedule(0);});
@@ -123,7 +123,7 @@ const Study=(()=>{
     action(results,'恢复为新版本',()=>{
      if(replica.pending().some(r=>r.key===key)||collect().warnings.length)throw Error('请先备份并处理待同步或临时记录');
      if(!confirm('恢复该总结并返回首页？'))return;
-     api.storage.setItem(key,JSON.stringify({text:saved.text,updated:new Date().toISOString()}));home();
+     const restored=SummaryUI.save(note.id,saved.text,!!saved.complete);if(restored.warning)throw Error(restored.warning);home();
     });
    }
   });

@@ -1,6 +1,6 @@
 export const AnnotationCore=(()=>{
  const key=id=>'zhixu-annotations-v1:'+id;
- function valid(r){return r?.version===1&&Array.isArray(r.items)&&r.items.every(a=>typeof a.id==='string'&&['points','explanations'].includes(a.mode)&&typeof a.section==='string'&&Number.isInteger(a.block)&&a.block>=0&&Number.isInteger(a.start)&&a.start>=0&&typeof a.quote==='string'&&a.quote.length>0&&typeof a.prefix==='string'&&typeof a.suffix==='string'&&typeof a.note==='string'&&Number.isFinite(Date.parse(a.created))&&Number.isFinite(Date.parse(a.updated)));}
+ function valid(r){return r?.version===1&&Array.isArray(r.items)&&r.items.every(a=>typeof a.id==='string'&&['title','source'].every(k=>a[k]===undefined||typeof a[k]==='string')&&['points','explanations'].includes(a.mode)&&typeof a.section==='string'&&Number.isInteger(a.block)&&a.block>=0&&Number.isInteger(a.start)&&a.start>=0&&typeof a.quote==='string'&&a.quote.length>0&&typeof a.prefix==='string'&&typeof a.suffix==='string'&&typeof a.note==='string'&&Number.isFinite(Date.parse(a.created))&&Number.isFinite(Date.parse(a.updated)));}
  function anchor(text,start,end){return {start,quote:text.slice(start,end),prefix:text.slice(Math.max(0,start-24),start),suffix:text.slice(end,end+24)};}
  function locate(text,a){
   if(text.slice(a.start,a.start+a.quote.length)===a.quote&&text.slice(Math.max(0,a.start-a.prefix.length),a.start)===a.prefix&&text.slice(a.start+a.quote.length,a.start+a.quote.length+a.suffix.length)===a.suffix)return a.start;

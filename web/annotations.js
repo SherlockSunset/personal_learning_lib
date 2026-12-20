@@ -1,7 +1,7 @@
 const AnnotationUI=(()=>{
  const stores=new Map(),E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  let current=null,pending=null,editing=null,returnFocus=null;
- const toolbar=document.createElement('div');toolbar.className='annotation-selection';toolbar.hidden=true;toolbar.innerHTML='<span>选中文字</span><button type="button" data-annotation="highlight">划线</button><button type="button" data-annotation="note">添加备注</button><button type="button" data-annotation="dismiss">取消</button>';document.body.append(toolbar);
+ const toolbar=document.createElement('div');toolbar.className='annotation-selection';toolbar.hidden=true;toolbar.innerHTML='<span>选中文字</span><button type="button" data-annotation="highlight">划线</button><button type="button" data-annotation="card">制卡</button><button type="button" data-annotation="note">添加备注</button><button type="button" data-annotation="dismiss">取消</button>';document.body.append(toolbar);
  const dialog=document.createElement('dialog');dialog.className='annotation-dialog';dialog.setAttribute('aria-label','文章标注与备注');document.body.append(dialog);
  function store(id){if(!stores.has(id)){let storage;try{storage=Study.storage;}catch{storage={getItem(){throw Error();}};}stores.set(id,AnnotationCore.createStore(storage,id));}return stores.get(id);}
  function message(text){const el=document.getElementById('annotation-status');if(el)el.textContent=text;}
@@ -35,12 +35,15 @@ const AnnotationUI=(()=>{
   toolbar.hidden=true;if(!dialog.open)dialog.showModal();if(a||id==='new')dialog.querySelector('textarea').focus();
  }
  function overlaps(a){return store(current.id).record.items.some(b=>{if(a.mode!==b.mode||a.section!==b.section||a.block!==b.block)return false;const el=blocks().find(el=>el.dataset.annotationSection===a.section&&Number(el.dataset.annotationBlock)===a.block);const start=el?AnnotationCore.locate(el.textContent,b):-1;return start>=0&&a.start<start+b.quote.length&&start<a.start+a.quote.length;});}
- function add(note){if(!pending||!current)return false;if(overlaps(pending)){message('选区与已有划线重叠，请点击已有划线编辑备注，或重新选择文字。');return false;}store(current.id).add({...pending,note});pending=null;window.getSelection()?.removeAllRanges();render();return true;}
+ function add(note){if(!pending||!current)return false;if(overlaps(pending)){message('选区与已有划线重叠，请点击已有划线编辑备注，或重新选择文字。');return false;}const origin=LIBRARY_DATA.find(n=>n.id===current.id);store(current.id).add({...pending,note,title:origin?.title,source:origin?.source});pending=null;window.getSelection()?.removeAllRanges();render();return true;}
  document.addEventListener('selectionchange',()=>{clearTimeout(capture.timer);capture.timer=setTimeout(capture,120);});
  document.addEventListener('click',e=>{const b=e.target.closest('[data-annotation],[data-annotation-id]');if(!b)return;if(b.dataset.annotationId){show(b.dataset.annotationId);return;}const action=b.dataset.annotation;
-  if(action==='highlight'){add('');toolbar.hidden=true;}else if(action==='note')show('new');else if(action==='list')show();else if(action==='save'){const note=dialog.querySelector('textarea').value;if(editing==='new'){if(!add(note)){dialog.close();return;}}else{store(current.id).edit(editing,note);render();}dialog.close();}else if(action==='remove'){store(current.id).remove(editing);render();dialog.close();}else if(action==='close'||action==='jump')dialog.close();else if(action==='dismiss'){toolbar.hidden=true;pending=null;window.getSelection()?.removeAllRanges();}});
+  if(action==='card'&&pending&&current){
+   Desk.createCard({noteId:current.id,mode:current.mode,section:pending.section,answer:pending.quote});
+   toolbar.hidden=true;pending=null;window.getSelection()?.removeAllRanges();
+  }else if(action==='highlight'){add('');toolbar.hidden=true;}else if(action==='note')show('new');else if(action==='list')show();else if(action==='save'){const note=dialog.querySelector('textarea').value;if(editing==='new'){if(!add(note)){dialog.close();return;}}else{store(current.id).edit(editing,note);render();}dialog.close();}else if(action==='remove'){store(current.id).remove(editing);render();dialog.close();}else if(action==='close'||action==='jump')dialog.close();else if(action==='dismiss'){toolbar.hidden=true;pending=null;window.getSelection()?.removeAllRanges();}});
  document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('mark[data-annotation-id]')){e.preventDefault();show(e.target.dataset.annotationId);}if(e.key==='Escape')toolbar.hidden=true;});
  document.addEventListener('click',e=>{const link=e.target.closest('[data-annotation="jump"]');if(!link||link.getAttribute('href')!==location.hash)return;e.preventDefault();const section=decodeURIComponent(location.hash.split('/')[3]||'');const target=document.getElementById('section-'+section)||document.getElementById(section);target?.scrollIntoView({block:'start',behavior:'smooth'});target?.querySelector('h2')?.focus({preventScroll:true});});
  dialog.addEventListener('close',()=>{if(returnFocus?.isConnected)returnFocus.focus();});
- return {mount,snapshot:()=>[...stores].map(([id,s])=>({key:AnnotationCore.key(id),record:s.record,warning:s.warning}))};
+ return {mount,store,snapshot:()=>[...stores].map(([id,s])=>({key:AnnotationCore.key(id),record:s.record,warning:s.warning}))};
 })();

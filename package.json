@@ -7,8 +7,8 @@
     "export:obsidian": "node scripts/export-obsidian.mjs",
     "test:obsidian": "node scripts/test-obsidian.mjs",
     "test:supabase": "node scripts/test-supabase.mjs",
-    "test:browser": "node scripts/test-study-browser.mjs",
-    "validate": "node build.mjs && node check.mjs && node scripts/test-quizzes.mjs && node scripts/test-records.mjs && node scripts/test-review-charts.mjs && node scripts/test-courses.mjs && node scripts/test-restore.mjs && node scripts/test-sync.mjs",
+    "test:browser": "node scripts/test-study-browser.mjs && node scripts/test-desk-browser.mjs",
+    "validate": "node build.mjs && node check.mjs && node scripts/test-quizzes.mjs && node scripts/test-records.mjs && node scripts/test-review-charts.mjs && node scripts/test-courses.mjs && node scripts/test-restore.mjs && node scripts/test-sync.mjs && node scripts/test-desk.mjs",
     "dev": "node build.mjs && node dev.mjs",
     "ingest": "node scripts/cli.mjs ingest",
     "note:save": "node scripts/cli.mjs save"

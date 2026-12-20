@@ -29,13 +29,15 @@ if(cloud&&(!/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(config.url)||!/^sb_publis
 const modules=await Promise.all(['restore','sync-core','supabase','study'].map(async name=>(await fs.readFile(path.join(root,'web',name+'.js'),'utf8')).replace(/^export /gm,'')));
 const storageJS='const SYNC_CONFIG='+JSON.stringify(config)+';\n'+modules.join('\n');
 const recordsCSS=await fs.readFile(path.join(root,'web/records.css'),'utf8');
-const script='const LIBRARY_DATA='+serialized+';\nconst LIBRARY_QUIZZES='+serializedQuizzes+';\n'+quizCore+'\n'+quizUI+'\n'+learningCore+'\n'+reviewCharts+'\n'+learningUI+'\n'+annotationCore+'\n'+annotationUI+'\n'+recordsCore+'\n'+storageJS+'\n'+recordsUI+'\n'+summaryUI+'\n'+coursesUI+'\n'+js;
+const deskJS=(await Promise.all(['desk','reading','notebook','cards-core','cards','daily','growth','stats','exam','graph'].map(name=>fs.readFile(path.join(root,'web',name+'.js'),'utf8')))).join('\n').replace(/^export /gm,'');
+const deskCSS=await fs.readFile(path.join(root,'web/desk.css'),'utf8');
+const script='const LIBRARY_DATA='+serialized+';\nconst LIBRARY_QUIZZES='+serializedQuizzes+';\n'+quizCore+'\n'+quizUI+'\n'+learningCore+'\n'+reviewCharts+'\n'+learningUI+'\n'+annotationCore+'\n'+annotationUI+'\n'+recordsCore+'\n'+storageJS+'\n'+recordsUI+'\n'+summaryUI+'\n'+coursesUI+'\n'+deskJS+'\n'+js;
 new vm.Script(script);
 const output=path.join(root,'dist');
 // Only the fixed generated output is cleaned; content stays in content/.
 await fs.rm(output,{recursive:true,force:true});
 await fs.mkdir(output,{recursive:true});
-await fs.writeFile(path.join(output,'index.html'),html.replace('/*__STYLE__*/',()=>css+'\n'+summaryCSS+'\n'+coursesCSS+'\n'+recordsCSS).replace('/*__APP__*/',()=>script));
+await fs.writeFile(path.join(output,'index.html'),html.replace('/*__STYLE__*/',()=>css+'\n'+summaryCSS+'\n'+coursesCSS+'\n'+recordsCSS+'\n'+deskCSS).replace('/*__APP__*/',()=>script));
 await fs.writeFile(path.join(output,'.nojekyll'),'');
 for(const image of new Set(notes.flatMap(getImagePaths))){const destination=path.join(output,image);await fs.mkdir(path.dirname(destination),{recursive:true});await fs.copyFile(path.join(root,'content',image),destination);}
 console.log('Built GitHub Pages static site: '+notes.length+' notes → dist/');

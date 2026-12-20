@@ -13,6 +13,7 @@ try{
  create function auth.uid() returns uuid language sql as $$ select current_setting('test.uid')::uuid $$;
  grant usage on schema auth to authenticated;`);
  await pg.exec(await fs.readFile('supabase/migrations/202612200001_study.sql','utf8'));
+ await pg.exec(await fs.readFile('supabase/migrations/202612200002_desk.sql','utf8'));
  await pg.exec('set role anon');
  await assert.rejects(pg.query("select public.zhixu_sync('pull','{}')"),/permission denied/);
  await pg.exec('set role authenticated');
@@ -44,9 +45,13 @@ try{
  assert.equal((await call('history',{key})).length,3);
  for(let rev=0;rev<2;rev++)await call('put',{key:'zhixu-courses-v1',rev,op:crypto.randomUUID(),value:'[]'});
  assert.equal((await pg.query('select * from zhixu_private.study_records')).rows.length,4);
+ const deskKey='zhixu-desk-v1:task_test';
+ const at=new Date().toISOString();
+ const body={kind:'task',id:'test',created:at,updated:at,links:[],fields:{title:'任务',state:'待学习',priority:'普通'}};
+ assert.equal((await call('put',{key:deskKey,rev:0,op:crypto.randomUUID(),value:JSON.stringify(body)})).rev,1);
  const archive=await snapshot(client,user);
  assert.equal(archive.summaryHistory.length,3);
- assert.equal(archive.storage.localStorage.length,2);
+ assert.equal(archive.storage.localStorage.length,3);
  assert.ok(!JSON.stringify(archive).includes(user.token));
  await as(second);
  assert.deepEqual(await call('pull'),[]);assert.deepEqual(await call('history',{key}),[]);

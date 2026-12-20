@@ -6,7 +6,7 @@ const RecordsUI=(()=>{
  dialog.className='annotation-dialog records-panel';
  dialog.setAttribute('aria-label','学习数据管理');document.body.append(dialog);
  const get=sel=>dialog.querySelector(sel);
- const snapshots=()=>[...LearningUI.snapshot(),...QuizUI.snapshot(),...AnnotationUI.snapshot(),...SummaryUI.snapshot(),...CourseUI.snapshot()];
+ const snapshots=()=>[...LearningUI.snapshot(),...QuizUI.snapshot(),...AnnotationUI.snapshot(),...SummaryUI.snapshot(),...CourseUI.snapshot(),...Desk.snapshot()];
  function collect(){
   const backup=RecordsCore.collect(name=>name==='localStorage'?Study.storage:Study.session(),snapshots(),LIBRARY_DATA);
   if(Study.signedIn)backup.scope='当前账号的本机副本，未包含其他账号、认证凭据和服务器历史版本';
@@ -24,7 +24,7 @@ const RecordsUI=(()=>{
  function open(){
   dialog.innerHTML=`<div class="annotation-dialog-heading"><h2>学习数据管理</h2><button type="button" class="secondary" data-close>关闭</button></div>
    <section data-account></section>
-   <h3>导出学习记录</h3><p>备份当前空间的总结、标注、阅读与复习、课程、答题草稿和每篇最近 30 次历史。含已提交但仅临时保存的记录。请妥善保存私人文件。</p>
+   <h3>导出学习记录</h3><p>备份当前空间的总结、标注、阅读与复习、课程、工作台记录、答题草稿和每篇最近 30 次历史。含已提交但仅临时保存的记录。请妥善保存私人文件。</p>
    <p data-last></p><button class="secondary" data-save>下载 JSON 备份</button>
    <h3>导入与恢复</h3><p>选择总备份或课程 JSON。不同设备和网址请分别导出。导入只修改选中的记录，未列出的内容保持原样。</p>
    <input aria-label="选择备份" type="file" accept=".json,application/json">
@@ -58,7 +58,7 @@ const RecordsUI=(()=>{
     if(Array.isArray(data.warnings))issues.push(...data.warnings);
     if(Array.isArray(data.summaryHistory))issues.push('附带的历史快照仅供查阅，本次仅导入当前版本。');
     if(issues.length)add(plan,'pre',issues.slice(0,50).join('\n'));
-    const names={courses:'课程',reading:'阅读',annotations:'标注',summary:'总结',quiz:'自测'};
+    const names={desk:'学习工作台',courses:'课程',reading:'阅读',annotations:'标注',summary:'总结',quiz:'自测'};
     for(const row of rows){
      const [base,id]=row.key.split(':'),note=LIBRARY_DATA.find(n=>n.id===id);
      const line=add(plan,'div','');line.className='restore-line';
